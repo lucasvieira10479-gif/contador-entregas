@@ -1,3 +1,4 @@
+
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -7,6 +8,25 @@ import os
 
 # 1. CONFIGURAÇÃO DA PÁGINA WEB
 st.set_page_config(page_title="Contador de Entregas", page_icon="📦", layout="centered")
+
+# --- TRAVA DE ACESSO ---
+if "autenticado" not in st.session_state:
+    st.session_state.autenticado = False
+
+if not st.session_state.autenticado:
+    st.title("🔒 Acesso Restrito")
+    codigo = st.text_input("Digite seu código de acesso:", type="password")
+    
+    if st.button("Entrar"):
+        # Puxa a lista de códigos permitidos lá dos Secrets
+        codigos_validos = st.secrets.get("CODIGOS_ACESSO", [])
+        if codigo in codigos_validos:
+            st.session_state.autenticado = True
+            st.rerun()
+        else:
+            st.error("Código inválido. Fale com o administrador.")
+    
+    st.stop()  # Para a execução aqui se não estiver logado
 st.title("📦 Contador de Entregas")
 st.write("Tire uma foto da folha no padrão: **R30: 201 (2) / 203**")
 
